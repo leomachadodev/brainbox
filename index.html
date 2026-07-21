@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrainBox — Central de Conhecimento</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#09090b;
+  --bg-soft:#0d0d10;
+  --surface:#161619;
+  --surface-2:#1c1c20;
+  --surface-hover:#212126;
+  --border:#232328;
+  --border-hover:#302f38;
+  --text:#f3f3f5;
+  --text-2:#9c9ca6;
+  --text-3:#5c5c66;
+  --accent:#6e7bf2;
+  --accent-2:#9b8cf9;
+  --accent-soft:rgba(110,123,242,.13);
+  --accent-soft-hover:rgba(110,123,242,.2);
+  --success:#34d399;
+  --danger:#f36b6b;
+  --radius-lg:16px;
+  --radius-md:12px;
+  --radius-sm:8px;
+  --font-sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono','SF Mono',Consolas,monospace;
+  --shadow-pop:0 24px 70px -20px rgba(0,0,0,.65), 0 2px 8px rgba(0,0,0,.3);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scrollbar-color:#2a2a30 transparent;}
+::selection{background:var(--accent-soft-hover); color:#fff;}
+::-webkit-scrollbar{width:10px; height:10px;}
+::-webkit-scrollbar-thumb{background:#232328; border-radius:10px; border:2px solid var(--bg);}
+::-webkit-scrollbar-thumb:hover{background:#333339;}
+
+body{
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(110,123,242,.08), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(155,140,249,.05), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--font-sans);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+
+.hidden{display:none !important;}
+
+.app{max-width:1180px; margin:0 auto; padding:28px 32px 120px;}
+
+/* ---------- TOPBAR ---------- */
+.topbar{
+  display:flex; align-items:center; gap:18px;
+  margin-bottom:34px;
+}
+.brand{
+  display:flex; align-items:center; gap:9px;
+  font-weight:800; font-size:17px; letter-spacing:-.02em;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.brand svg{flex-shrink:0;}
+.brand-mark{
+  width:30px; height:30px; border-radius:9px;
+  background:linear-gradient(145deg, var(--accent), var(--accent-2));
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 14px -4px rgba(110,123,242,.6);
+}
+
+.search-wrap{
+  flex:1; position:relative; display:flex; align-items:center;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:0 14px;
+  height:44px;
+  transition:border-color .18s var(--ease), background .18s var(--ease), box-shadow .18s var(--ease);
+}
+.search-wrap:focus-within{
+  border-color:var(--accent);
+  background:var(--surface-2);
+  box-shadow:0 0 0 4px var(--accent-soft);
+}
+.search-wrap svg{flex-shrink:0; color:var(--text-3); margin-right:10px;}
+.search-wrap input{
+  flex:1; background:transparent; border:none; outline:none;
+  color:var(--text); font-family:var(--font-sans); font-size:14.5px;
+}
+.search-wrap input::placeholder{color:var(--text-3);}
+.kbd-hint{
+  font-size:11px; color:var(--text-3); border:1px solid var(--border);
+  padding:2px 6px; border-radius:6px; font-family:var(--font-mono);
+  background:var(--bg-soft);
+}
+
+.btn-primary{
+  display:flex; align-items:center; gap:7px;
+  background:var(--accent);
+  color:#fff; border:none; border-radius:12px;
+  padding:0 18px; height:44px;
+  font-family:var(--font-sans); font-weight:600; font-size:14px;
+  cursor:pointer; white-space:nowrap;
+  transition:filter .15s var(--ease), transform .15s var(--ease);
+  box-shadow:0 8px 20px -8px rgba(110,123,242,.65);
+}
+.btn-primary:hover{filter:brightness(1.1); transform:translateY(-1px);}
+.btn-primary:active{transform:translateY(0);}
+
+/* ---------- SECTION HEADER ---------- */
+.section-header{
+  display:flex; align-items:center; gap:14px;
+  margin-bottom:20px;
+}
+.section-header h2{
+  font-size:20px; font-weight:700; letter-spacing:-.01em;
+}
+.section-header .count-pill{
+  font-size:12.5px; color:var(--text-2); background:var(--surface);
+  border:1px solid var(--border); padding:3px 10px; border-radius:999px;
+}
+.spacer{flex:1;}
+.back-btn{
+  background:transparent; border:1px solid var(--border); color:var(--text-2);
+  border-radius:10px; padding:8px 13px; font-size:13px; font-weight:600;
+  cursor:pointer; font-family:var(--font-sans);
+  transition:all .15s var(--ease);
+}
+.back-btn:hover{border-color:var(--border-hover); color:var(--text); background:var(--surface);}
+
+/* ---------- CATEGORIES GRID ---------- */
+.categories-grid{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:14px;
+  animation:fadeUp .4s var(--ease);
+}
+.cat-card{
+  position:relative;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  cursor:pointer;
+  overflow:hidden;
+  transition:transform .22s var(--ease), border-color .22s var(--ease), background .22s var(--ease);
+}
+.cat-card::before{
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(120px 90px at 100% 0%, var(--cat-glow, transparent), transparent 70%);
+  opacity:.5; pointer-events:none;
+}
+.cat-card:hover{
+  transform:translateY(-3px);
+  border-color:var(--border-hover);
+  background:var(--surface-2);
+}
+.cat-icon{
+  width:38px; height:38px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--cat-soft);
+  color:var(--cat-color);
+  margin-bottom:16px;
+}
+.cat-name{font-size:15.5px; font-weight:700; letter-spacing:-.01em; margin-bottom:6px;}
+.cat-meta{font-size:12.5px; color:var(--text-3); display:flex; gap:8px; align-items:center;}
+.cat-meta .dot{width:3px; height:3px; border-radius:50%; background:var(--text-3);}
+
+/* ---------- CARDS GRID (content list) ---------- */
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(230px,1fr));
+  gap:12px;
+  animation:fadeUp .35s var(--ease);
+}
+.item-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  padding:16px;
+  cursor:pointer;
+  transition:transform .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease);
+  display:flex; flex-direction:column; gap:10px;
+  min-height:118px;
+}
+.item-card:hover{border-color:var(--border-hover); background:var(--surface-2); transform:translateY(-2px);}
+.item-card.active{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);}
+.item-top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px;}
+.item-title{font-size:14.5px; font-weight:600; letter-spacing:-.01em; line-height:1.35;}
+.fav-star{color:var(--text-3); flex-shrink:0; cursor:pointer; transition:color .15s;}
+.fav-star.active{color:#facc15;}
+.fav-star:hover{color:#facc15;}
+.item-snippet{font-size:12.5px; color:var(--text-2); line-height:1.5; flex:1; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
+.item-tags{display:flex; gap:6px; flex-wrap:wrap;}
+.tag-chip{
+  font-size:11px; font-weight:600; color:var(--text-2);
+  background:var(--bg-soft); border:1px solid var(--border);
+  padding:2.5px 8px; border-radius:6px;
+}
+.type-chip{
+  font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em;
+  color:var(--cat-color); background:var(--cat-soft);
+  padding:2.5px 8px; border-radius:6px; width:fit-content;
+}
+.empty-state{
+  grid-column:1/-1; text-align:center; padding:60px 20px; color:var(--text-3);
+}
+.empty-state svg{margin-bottom:14px; opacity:.5;}
+.empty-state p{font-size:14px; margin-bottom:4px;}
+.empty-state .sub{font-size:12.5px; color:var(--text-3);}
+
+/* ---------- EDITOR / NEW CARD PANEL ---------- */
+.panel{
+  margin-top:22px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:26px;
+  animation:fadeUp .32s var(--ease);
+  box-shadow:var(--shadow-pop);
+}
+.panel-header{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:20px;}
+.panel-close{
+  background:var(--bg-soft); border:1px solid var(--border); color:var(--text-2);
+  width:30px; height:30px; border-radius:9px; cursor:pointer; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  transition:all .15s var(--ease);
+}
+.panel-close:hover{color:var(--text); border-color:var(--border-hover);}
+
+.field-label{
+  font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
+  color:var(--text-3); margin-bottom:8px; display:block;
+}
+.field-group{margin-bottom:20px;}
+
+.title-input{
+  width:100%; background:transparent; border:none; outline:none;
+  font-size:26px; font-weight:800; letter-spacing:-.02em; color:var(--text);
+  font-family:var(--font-sans);
+}
+.title-input::placeholder{color:var(--text-3);}
+
+.badges-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:10px 0 22px;}
+.badge{
+  font-size:12px; font-weight:700; padding:4px 11px; border-radius:8px;
+  display:flex; align-items:center; gap:5px;
+}
+.badge.cat-badge{background:var(--cat-soft); color:var(--cat-color);}
+.badge.type-badge{background:var(--surface-2); color:var(--text-2); border:1px solid var(--border);}
+.badge.date-badge{background:transparent; color:var(--text-3); font-weight:500;}
+
+textarea, .rich-textarea{
+  width:100%; background:var(--bg-soft); border:1px solid var(--border);
+  border-radius:var(--radius-sm); color:var(--text); font-family:var(--font-sans);
+  font-size:14px; line-height:1.65; padding:14px; resize:vertical; outline:none;
+  transition:border-color .15s var(--ease);
+}
+textarea:focus{border-color:var(--accent);}
+.content-preview{
+  background:var(--bg-soft); border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:16px; font-size:14px; line-height:1.7; color:var(--text);
+}
+.content-preview code{
+  font-family:var(--font-mono); background:var(--surface-2); padding:2px 6px; border-radius:5px; font-size:12.5px;
+}
+.content-preview pre{
+  background:#0d0d10; border:1px solid var(--border); border-radius:9px; padding:14px;
+  overflow-x:auto; margin:10px 0;
+}
+.content-preview pre code{background:none; padding:0;}
+.content-preview a{color:var(--accent-2);}
+.content-preview ul{padding-left:20px; margin:6px 0;}
+
+.editor-tabs{display:flex; gap:6px; margin-bottom:10px;}
+.editor-tab{
+  font-size:12px; font-weight:600; padding:5px 12px; border-radius:7px; cursor:pointer;
+  color:var(--text-3); background:transparent; border:1px solid transparent;
+}
+.editor-tab.active{background:var(--surface-2); color:var(--text); border-color:var(--border);}
+
+.chips-row{display:flex; gap:7px; flex-wrap:wrap; align-items:center;}
+.edit-chip{
+  display:flex; align-items:center; gap:6px;
+  font-size:12.5px; font-weight:600; color:var(--text-2);
+  background:var(--bg-soft); border:1px solid var(--border);
+  padding:5px 6px 5px 11px; border-radius:8px;
+}
+.edit-chip button{background:none; border:none; color:var(--text-3); cursor:pointer; display:flex; padding:2px;}
+.edit-chip button:hover{color:var(--danger);}
+.chip-input{
+  background:transparent; border:1px dashed var(--border); border-radius:8px;
+  color:var(--text); font-size:12.5px; padding:5px 10px; outline:none; min-width:110px;
+  font-family:var(--font-sans);
+}
+.chip-input:focus{border-color:var(--accent);}
+
+.related-chip{
+  display:flex; align-items:center; gap:6px;
+  font-size:12.5px; font-weight:600; color:var(--accent-2);
+  background:var(--accent-soft); border:1px solid transparent;
+  padding:5px 6px 5px 11px; border-radius:8px; cursor:pointer;
+  transition:background .15s;
+}
+.related-chip:hover{background:var(--accent-soft-hover);}
+.related-chip button{background:none; border:none; color:var(--accent-2); opacity:.6; cursor:pointer; display:flex;}
+.related-chip button:hover{opacity:1;}
+
+.row-list{display:flex; flex-direction:column; gap:8px;}
+.link-row, .check-row{display:flex; align-items:center; gap:8px;}
+.link-row input{
+  background:var(--bg-soft); border:1px solid var(--border); border-radius:8px;
+  color:var(--text); font-size:13px; padding:8px 11px; outline:none; font-family:var(--font-sans);
+}
+.link-row input:focus, .check-row input:focus{border-color:var(--accent);}
+.link-row .lbl{width:150px; flex-shrink:0;}
+.link-row .url{flex:1;}
+.link-row a.open-link{color:var(--text-3); flex-shrink:0; display:flex;}
+.link-row a.open-link:hover{color:var(--accent-2);}
+.check-row input[type="text"]{flex:1; background:var(--bg-soft); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:13.5px; padding:8px 11px; outline:none; font-family:var(--font-sans);}
+.check-row input[type="text"].done{color:var(--text-3); text-decoration:line-through;}
+.checkbox{
+  width:18px; height:18px; border-radius:6px; border:1.5px solid var(--border-hover);
+  flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  background:var(--bg-soft); transition:all .15s;
+}
+.checkbox.done{background:var(--success); border-color:var(--success);}
+.icon-btn{
+  background:none; border:none; color:var(--text-3); cursor:pointer; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; padding:5px; border-radius:6px;
+}
+.icon-btn:hover{color:var(--danger); background:var(--surface-2);}
+.add-row-btn{
+  display:flex; align-items:center; gap:6px; background:none; border:1px dashed var(--border);
+  color:var(--text-3); font-size:12.5px; font-weight:600; padding:8px 12px; border-radius:8px;
+  cursor:pointer; width:fit-content; font-family:var(--font-sans); transition:all .15s;
+}
+.add-row-btn:hover{border-color:var(--accent); color:var(--accent-2);}
+
+.files-row{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-2); background:var(--bg-soft); border:1px solid var(--border); padding:8px 11px; border-radius:8px;}
+.files-row svg{flex-shrink:0; color:var(--text-3);}
+.files-row span{flex:1;}
+
+.panel-footer{display:flex; align-items:center; gap:10px; margin-top:24px; padding-top:20px; border-top:1px solid var(--border);}
+.btn-secondary{
+  background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+  border-radius:10px; padding:0 16px; height:38px; font-size:13.5px; font-weight:600;
+  cursor:pointer; font-family:var(--font-sans); display:flex; align-items:center; gap:6px;
+  transition:all .15s var(--ease);
+}
+.btn-secondary:hover{border-color:var(--border-hover); background:var(--surface-hover);}
+.btn-secondary.danger:hover{color:var(--danger); border-color:var(--danger);}
+
+/* ---------- ANALYZING STATE ---------- */
+.analyzing-box{
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:50px 20px; gap:16px;
+}
+.spinner{
+  width:34px; height:34px; border-radius:50%;
+  border:2.5px solid var(--border); border-top-color:var(--accent);
+  animation:spin .8s linear infinite;
+}
+.analyzing-text{font-size:13.5px; color:var(--text-2); font-weight:500;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.result-summary{display:flex; flex-direction:column; gap:16px; animation:fadeUp .3s var(--ease);}
+.result-row{display:flex; gap:14px; align-items:flex-start;}
+.result-label{width:96px; flex-shrink:0; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--text-3); padding-top:6px;}
+.result-value{flex:1; display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+
+@keyframes fadeUp{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+@media (max-width:900px){
+  .categories-grid{grid-template-columns:repeat(2,1fr);}
+  .app{padding:20px 16px 100px;}
+  .topbar{flex-wrap:wrap;}
+}
+@media (max-width:560px){
+  .categories-grid{grid-template-columns:1fr;}
+  .cards-grid{grid-template-columns:1fr;}
+  .link-row .lbl{width:100px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand" id="brandHome">
+      <div class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 7v10l8 5 8-5V7l-8-5z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 12v10M12 12L4 7M12 12l8-5" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </div>
+      BrainBox
+    </div>
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="searchInput" placeholder="Buscar por título, conteúdo, código, tags, categoria..." autocomplete="off">
+      <span class="kbd-hint">/</span>
+    </div>
+    <button class="btn-primary" id="globalNewBtn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      Novo Card
+    </button>
+  </div>
+
+  <main id="mainContent">
+    <section id="categoriesView" class="categories-grid"></section>
+
+    <section id="searchResultsView" class="hidden">
+      <div class="section-header">
+        <h2>Resultados da busca</h2>
+        <span class="count-pill" id="searchCount">0</span>
+      </div>
+      <div id="searchResultsGrid" class="cards-grid"></div>
+    </section>
+
+    <section id="categoryDetailView" class="hidden">
+      <div class="section-header">
+        <button class="back-btn" id="backBtn">← Categorias</button>
+        <h2 id="categoryTitle"></h2>
+        <span class="count-pill" id="categoryCount"></span>
+        <div class="spacer"></div>
+      </div>
+      <div id="categoryCardsGrid" class="cards-grid"></div>
+    </section>
+
+    <div id="editorPanel"></div>
+    <div id="newCardPanel"></div>
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   DATA / DICTIONARIES
+============================================================ */
+const CATS = ["GitHub","UX","IA","Projetos","Cursos","Marketing","Pessoal"];
+
+const CAT_COLOR = {
+  GitHub:    {c:"#818cf8", soft:"rgba(129,140,248,.14)", glow:"rgba(129,140,248,.25)"},
+  UX:        {c:"#f472b6", soft:"rgba(244,114,182,.14)", glow:"rgba(244,114,182,.22)"},
+  IA:        {c:"#2dd4bf", soft:"rgba(45,212,191,.14)",  glow:"rgba(45,212,191,.22)"},
+  Projetos:  {c:"#fb923c", soft:"rgba(251,146,60,.14)",  glow:"rgba(251,146,60,.22)"},
+  Cursos:    {c:"#a78bfa", soft:"rgba(167,139,250,.14)", glow:"rgba(167,139,250,.22)"},
+  Marketing: {c:"#fbbf24", soft:"rgba(251,191,36,.14)",  glow:"rgba(251,191,36,.22)"},
+  Pessoal:   {c:"#4ade80", soft:"rgba(74,222,128,.14)",  glow:"rgba(74,222,128,.22)"},
+  Favoritos: {c:"#facc15", soft:"rgba(250,204,21,.14)",  glow:"rgba(250,204,21,.22)"}
+};
+
+const CAT_ICON = {
+  GitHub:'<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.43-2.69 5.4-5.26 5.69.42.36.78 1.08.78 2.17v3.22c0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>',
+  UX:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" stroke="currentColor" stroke-width="1.8"/></svg>',
+  IA:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/></svg>',
+  Projetos:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.8"/></svg>',
+  Cursos:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M2 8l10-5 10 5-10 5-10-5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5" stroke="currentColor" stroke-width="1.8"/></svg>',
+  Marketing:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M3 11v2a2 2 0 0 0 2 2h1l3 5V4L6 9H5a2 2 0 0 0-2 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 8a5 5 0 0 1 0 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  Pessoal:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  Favoritos:'<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l3 6.4 6.9.7-5.2 4.7 1.5 6.8-6.2-3.6-6.2 3.6 1.5-6.8-5.2-4.7 6.9-.7z"/></svg>'
+};
+
+// keyword -> category weight map
+const CATEGORY_KEYWORDS = {
+  GitHub:["github","git ","git,","git.","gitignore","commit","branch","merge","pull request","ci/cd"," ci "," cd ","actions","ssh","deploy","readme","markdown","repositorio","repository","clone","fork","workflow","versionamento","github actions"],
+  UX:["ux","ui ","design thinking","double diamond","lean ux","usability","usabilidade","wireframe","prototipo","prototype","persona","discovery","research","pesquisa","figma","acessibilidade","accessibility","jornada","journey","heuristica","nielsen","ideation","ideacao"],
+  IA:["ia ","i.a","ai ","claude","gpt","llm","prompt","anthropic","openai","gemini","modelo de linguagem","machine learning"," ml ","agente","agent","embedding","fine-tuning","rag","crewai","langchain","chatbot","haiku","sonnet","inteligencia artificial"],
+  Projetos:["projeto","saas","mvp","roadmap","produto","feature","backlog","sprint","lancamento","launch","arquitetura","scoutiq","leadforge","vetapp","nucleo","oracle black","nexus score"],
+  Cursos:["curso","aula","modulo","certificado","coursera","udemy","treinamento","aprendizado","licao","bootcamp","nano course","fiap"],
+  Marketing:["marketing","vendas","copy","funil","funnel","ads","anuncio","campanha","conversao","lead ","crm","kiwify","landing page","instagram","engajamento","trafego"],
+  Pessoal:["pessoal","vida","habito","rotina","saude","financas","reflexao","diario","produtividade","meta pessoal","bem-estar"]
+};
+
+const TYPE_KEYWORDS = {
+  Skill:["skill","habilidade","tecnica","how to","como fazer","tutorial de"],
+  Framework:["framework","metodologia","double diamond","design thinking","lean ux"],
+  Ferramenta:["ferramenta","tool","aplicativo","plataforma","software","api "],
+  Conceito:["conceito","definicao","o que e","teoria","significado"],
+  Prompt:["prompt","system prompt","instrucao para ia"],
+  "Código":["codigo","function","script","snippet","```","const ","import ","def "],
+  Projeto:["projeto","saas","mvp","produto"],
+  Template:["template","modelo pronto","boilerplate"],
+  Processo:["processo","passo a passo","fluxo","workflow","etapas"],
+  "Documentação":["documentacao","docs","manual","guia"],
+  Link:["http://","https://","link:","url:"],
+  Artigo:["artigo","post","blog"],
+  "Vídeo":["video","youtube","tutorial em video"],
+  Checklist:["checklist","lista de verificacao","[ ]","[x]"],
+  FAQ:["faq","pergunta frequente","duvida comum"],
+  Ideia:["ideia","insight","brainstorm"],
+  "Solução":["solucao","resolvido","fix:","correcao","bug"]
+};
+
+// keyword -> nice tag label
+const TAG_DICTIONARY = {
+  "git":"Git","ci/cd":"CI/CD"," ci ":"CI","actions":"Actions","ssh":"SSH","deploy":"Deploy","readme":"README",
+  "markdown":"Markdown","workflow":"Workflow","github actions":"GitHub Actions","automation":"Automation",
+  "ux":"UX","ui ":"UI","design thinking":"Design Thinking","double diamond":"Double Diamond","lean ux":"Lean UX",
+  "research":"Research","discovery":"Discovery","wireframe":"Wireframe","prototipo":"Prototype","persona":"Persona",
+  "acessibilidade":"Acessibilidade","heuristica":"Heurísticas",
+  "claude":"Claude","gpt":"GPT","llm":"LLM","prompt":"Prompt","anthropic":"Anthropic","gemini":"Gemini",
+  "agente":"Agente IA","rag":"RAG","crewai":"CrewAI","langchain":"LangChain","lovable":"Lovable","haiku":"Haiku","sonnet":"Sonnet",
+  "saas":"SaaS","mvp":"MVP","roadmap":"Roadmap","produto":"Produto","scoutiq":"ScoutIQ","leadforge":"LeadForge","vetapp":"VetApp",
+  "curso":"Curso","certificado":"Certificado","coursera":"Coursera",
+  "copy":"Copy","funil":"Funil","ads":"Ads","kiwify":"Kiwify","landing page":"Landing Page","instagram":"Instagram","crm":"CRM",
+  "habito":"Hábitos","rotina":"Rotina","produtividade":"Produtividade","financas":"Finanças",
+  "codigo":"Código","script":"Script","api ":"API","supabase":"Supabase","n8n":"n8n","vercel":"Vercel"
+};
+
+/* ============================================================
+   UTIL
+============================================================ */
+function norm(s){
+  return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+function uid(){ return "c_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function fmtDate(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
+}
+function relTime(iso){
+  const diff = Date.now() - new Date(iso).getTime();
+  const days = Math.floor(diff/86400000);
+  if(days<=0) return "hoje";
+  if(days===1) return "ontem";
+  if(days<30) return days+"d atrás";
+  const months = Math.floor(days/30);
+  if(months<12) return months+"m atrás";
+  return Math.floor(months/12)+"a atrás";
+}
+function escapeHtml(s){
+  return (s||"").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* very light markdown-ish renderer for preview */
+function renderRich(text){
+  if(!text) return '<span style="color:var(--text-3)">Sem conteúdo ainda.</span>';
+  let t = escapeHtml(text);
+  t = t.replace(/```([a-z]*)\n([\s\S]*?)```/g, (m,lang,code)=>`<pre><code>${code.trim()}</code></pre>`);
+  t = t.replace(/`([^`]+)`/g, '<code>$1</code>');
+  t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  t = t.replace(/(^|\n)- (.+)/g, '$1<li>$2</li>');
+  t = t.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+  t = t.split(/\n{2,}/).map(p => p.startsWith('<ul>')||p.startsWith('<pre>') ? p : `<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+  return t;
+}
+
+/* ============================================================
+   CLASSIFICATION ENGINE
+============================================================ */
+function scoreDict(titleN, contentN, dict){
+  const scores = {};
+  for(const key in dict){
+    let s = 0;
+    for(const kw of dict[key]){
+      const k = norm(kw);
+      // title matches weigh more
+      let idx = titleN.indexOf(k);
+      while(idx !== -1){ s += 3; idx = titleN.indexOf(k, idx+1); }
+      idx = contentN.indexOf(k);
+      while(idx !== -1){ s += 1; idx = contentN.indexOf(k, idx+1); }
+    }
+    if(s>0) scores[key]=s;
+  }
+  return scores;
+}
+function topKey(scores, fallback){
+  let best=fallback, bestScore=0;
+  for(const k in scores){ if(scores[k]>bestScore){ best=k; bestScore=scores[k]; } }
+  return best;
+}
+function extractTags(titleN, contentN){
+  const found = [];
+  for(const kw in TAG_DICTIONARY){
+    if(titleN.includes(norm(kw)) || contentN.includes(norm(kw))){
+      found.push(TAG_DICTIONARY[kw]);
+    }
+  }
+  return [...new Set(found)].slice(0,5);
+}
+function classify(title, content){
+  const titleN = norm(title), contentN = norm(content);
+  const catScores = scoreDict(titleN, contentN, CATEGORY_KEYWORDS);
+  const typeScores = scoreDict(titleN, contentN, TYPE_KEYWORDS);
+  const category = topKey(catScores, "Pessoal");
+  let type = topKey(typeScores, "Ideia");
+  if(content.includes("```") && !typeScores["Código"]) type = "Código";
+  let tags = extractTags(titleN, contentN);
+  if(tags.length===0) tags = [category];
+  return {category, type, tags};
+}
+function findRelated(newCard, allCards){
+  const scored = allCards.filter(c=>c.id!==newCard.id).map(c=>{
+    let score=0;
+    const shared = c.tags.filter(t=>newCard.tags.includes(t));
+    score += shared.length*2;
+    if(c.category===newCard.category) score+=1;
+    if(c.type===newCard.type) score+=1;
+    return {card:c, score};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  return scored.slice(0,4).map(x=>x.card.id);
+}
+function extractLinksFromText(content){
+  const re = /(https?:\/\/[^\s)]+)/g;
+  const matches = content.match(re) || [];
+  return [...new Set(matches)].slice(0,3).map(url=>({label:new URL(url).hostname.replace('www.',''), url}));
+}
+
+/* ============================================================
+   STORE
+============================================================ */
+const STORAGE_KEY = "brainbox_cards_v1";
+let cards = [];
+let state = { view:"categories", category:null, editingId:null, creating:false, searchQuery:"" };
+
+function seed(){
+  const now = Date.now();
+  const day = 86400000;
+  const mk = (o,daysAgo)=>({
+    id:uid(), tags:[], links:[], checklist:[], related:[], files:[], favorite:false,
+    createdAt:new Date(now-daysAgo*day).toISOString(),
+    updatedAt:new Date(now-daysAgo*day).toISOString(),
+    ...o
+  });
+  cards = [
+    mk({title:"Skill Git", category:"GitHub", type:"Skill", tags:["Git","Automation"],
+      content:"Fundamentos de Git: branches, merge, rebase e resolução de conflitos no dia a dia dos projetos."}, 40),
+    mk({title:"GitHub Actions", category:"GitHub", type:"Skill", tags:["Git","CI/CD","Automation"],
+      content:"Como criar workflows de CI/CD com GitHub Actions.\n\n```yaml\non: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n```\nAutomatiza deploy e testes a cada push.", favorite:true}, 12),
+    mk({title:"SSH Keys", category:"GitHub", type:"Skill", tags:["SSH","Git"],
+      content:"Gerar e configurar chaves SSH para autenticação segura com o GitHub, evitando digitar senha a cada push."}, 30),
+    mk({title:"README profissional", category:"GitHub", type:"Template", tags:["README","Markdown"],
+      content:"Estrutura ideal para um README: descrição, instalação, uso, stack e contato."}, 22),
+    mk({title:"Deploy Vercel", category:"GitHub", type:"Processo", tags:["Deploy","Vercel"],
+      content:"Passo a passo de deploy de projetos front-end na Vercel integrando com o GitHub."}, 8),
+    mk({title:"Markdown Cheatsheet", category:"GitHub", type:"Documentação", tags:["Markdown"],
+      content:"Referência rápida de sintaxe Markdown para documentação de projetos."}, 50),
+
+    mk({title:"Double Diamond", category:"UX", type:"Framework", tags:["Research","Discovery"],
+      content:"Framework de design dividido em 4 fases: Discover, Define, Develop, Deliver. Usado para guiar o processo de UX do zero ao produto final.", favorite:true}, 5),
+    mk({title:"Lean UX", category:"UX", type:"Framework", tags:["Design Thinking","Research"],
+      content:"Abordagem que combina UX com metodologias ágeis, priorizando ciclos rápidos de aprendizado."}, 15),
+    mk({title:"Heurísticas de Nielsen", category:"UX", type:"Conceito", tags:["Heurísticas","UX"],
+      content:"As 10 heurísticas de usabilidade de Nielsen para avaliação de interfaces."}, 25),
+
+    mk({title:"Prompt Lovable", category:"IA", type:"Prompt", tags:["Claude","Prompt","Lovable"],
+      content:"System prompt otimizado para gerar componentes React no Lovable seguindo o design system do produto.", favorite:true}, 3),
+    mk({title:"RAG com Claude", category:"IA", type:"Conceito", tags:["Claude","RAG"],
+      content:"Retrieval-Augmented Generation: como combinar busca vetorial com a API da Anthropic para respostas com contexto."}, 18),
+    mk({title:"CrewAI Agents", category:"IA", type:"Ferramenta", tags:["Agente IA","CrewAI"],
+      content:"Como orquestrar múltiplos agentes de IA especializados usando o framework CrewAI em Python."}, 9),
+
+    mk({title:"ScoutIQ Roadmap", category:"Projetos", type:"Projeto", tags:["ScoutIQ","Roadmap"],
+      content:"Próximos passos: testar NVIDIA VSS via Brev Launchable, validar stack de visão computacional (SAM2, YOLOv8-pose)."}, 2),
+    mk({title:"LeadForge Funil", category:"Projetos", type:"Projeto", tags:["LeadForge","SaaS"],
+      content:"Blueprints de SDR automatizado: Disparo, Qualificação, Proposta. Integração via Evolution API e Kiwify."}, 14),
+
+    mk({title:"Google UX Certificate", category:"Cursos", type:"Documentação", tags:["Curso","Coursera"],
+      content:"Progresso no Google UX Design Certificate: User Stories, Acessibilidade, Wireframing, Prototyping."}, 20),
+
+    mk({title:"Funil de Vendas Kiwify", category:"Marketing", type:"Processo", tags:["Funil","Kiwify"],
+      content:"Estrutura de funil para produtos digitais: captação, checkout, upsell. Ponto de atenção: drop-off no checkout."}, 6),
+
+    mk({title:"Rotina de Produtividade", category:"Pessoal", type:"Ideia", tags:["Produtividade","Rotina"],
+      content:"Bloco de foco pela manhã para desenvolvimento, tardes para validação de produto e vendas."}, 4)
+  ];
+  cards.forEach(c=>{ c.related = findRelated(c, cards); });
+  save();
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ cards = JSON.parse(raw); }
+    else { seed(); }
+  }catch(e){ seed(); }
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+}
+function getCard(id){ return cards.find(c=>c.id===id); }
+
+/* ============================================================
+   RENDER: CATEGORIES
+============================================================ */
+const categoriesView = document.getElementById('categoriesView');
+const searchResultsView = document.getElementById('searchResultsView');
+const categoryDetailView = document.getElementById('categoryDetailView');
+const editorPanel = document.getElementById('editorPanel');
+const newCardPanel = document.getElementById('newCardPanel');
+
+function catStats(catName){
+  const list = catName==="Favoritos" ? cards.filter(c=>c.favorite) : cards.filter(c=>c.category===catName);
+  const last = list.reduce((acc,c)=> Math.max(acc, new Date(c.updatedAt).getTime()), 0);
+  return {count:list.length, last};
+}
+
+function renderCategories(){
+  const allCats = [...CATS, "Favoritos"];
+  categoriesView.innerHTML = allCats.map(cat=>{
+    const col = CAT_COLOR[cat];
+    const {count, last} = catStats(cat);
+    return `<div class="cat-card" style="--cat-color:${col.c};--cat-soft:${col.soft};--cat-glow:${col.glow}" data-cat="${cat}">
+      <div class="cat-icon">${CAT_ICON[cat]}</div>
+      <div class="cat-name">${cat}</div>
+      <div class="cat-meta">
+        <span>${count} ${count===1?'registro':'registros'}</span>
+        ${last ? `<span class="dot"></span><span>atualizado ${relTime(new Date(last).toISOString())}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  categoriesView.querySelectorAll('.cat-card').forEach(el=>{
+    el.addEventListener('click', ()=> openCategory(el.dataset.cat));
+  });
+}
+
+/* ============================================================
+   RENDER: CATEGORY DETAIL / GRID OF ITEM CARDS
+============================================================ */
+function itemCardHtml(c){
+  const col = CAT_COLOR[c.category] || CAT_COLOR.Pessoal;
+  const snippet = (c.content||"").replace(/```[\s\S]*?```/g,'').replace(/[#*`]/g,'').slice(0,110);
+  return `<div class="item-card" style="--cat-color:${col.c};--cat-soft:${col.soft}" data-id="${c.id}">
+    <div class="item-top">
+      <div class="type-chip">${c.type}</div>
+      <svg class="fav-star ${c.favorite?'active':''}" data-fav="${c.id}" width="16" height="16" viewBox="0 0 24 24" fill="${c.favorite?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8"><path d="M12 2.5l3 6.4 6.9.7-5.2 4.7 1.5 6.8-6.2-3.6-6.2 3.6 1.5-6.8-5.2-4.7 6.9-.7z"/></svg>
+    </div>
+    <div class="item-title">${escapeHtml(c.title)}</div>
+    <div class="item-snippet">${escapeHtml(snippet)}</div>
+    <div class="item-tags">${c.tags.slice(0,3).map(t=>`<span class="tag-chip">${escapeHtml(t)}</span>`).join('')}</div>
+  </div>`;
+}
+
+function wireItemCards(container){
+  container.querySelectorAll('.fav-star').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const c = getCard(el.dataset.fav);
+      c.favorite = !c.favorite;
+      save();
+      refreshCurrentView();
+    });
+  });
+  container.querySelectorAll('.item-card').forEach(el=>{
+    el.addEventListener('click', ()=> openEditor(el.dataset.id));
+  });
+}
+
+function openCategory(cat){
+  closeAllPanels();
+  state.view = "category";
+  state.category = cat;
+  document.getElementById('searchInput').value = "";
+  state.searchQuery = "";
+  categoriesView.classList.add('hidden');
+  searchResultsView.classList.add('hidden');
+  categoryDetailView.classList.remove('hidden');
+  renderCategoryDetail();
+  categoryDetailView.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function renderCategoryDetail(){
+  const cat = state.category;
+  const list = cat==="Favoritos" ? cards.filter(c=>c.favorite) : cards.filter(c=>c.category===cat);
+  list.sort((a,b)=> new Date(b.updatedAt)-new Date(a.updatedAt));
+  document.getElementById('categoryTitle').textContent = cat;
+  document.getElementById('categoryCount').textContent = list.length;
+  const grid = document.getElementById('categoryCardsGrid');
+  if(list.length===0){
+    grid.innerHTML = `<div class="empty-state">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>
+      <p>Nenhum card aqui ainda.</p>
+      <div class="sub">Crie um novo card — a categoria certa é encontrada automaticamente.</div>
+    </div>`;
+  } else {
+    grid.innerHTML = list.map(itemCardHtml).join('');
+    wireItemCards(grid);
+  }
+}
+
+/* ============================================================
+   SEARCH
+============================================================ */
+function runSearch(q){
+  const nq = norm(q);
+  return cards.filter(c=>{
+    const hay = norm([c.title, c.content, c.category, c.type, c.tags.join(' '),
+      c.links.map(l=>l.label+' '+l.url).join(' '), c.related.map(id=>getCard(id)?.title||'').join(' ')].join(' '));
+    return hay.includes(nq);
+  }).sort((a,b)=> new Date(b.updatedAt)-new Date(a.updatedAt));
+}
+
+function renderSearch(q){
+  state.view = "search";
+  categoriesView.classList.add('hidden');
+  categoryDetailView.classList.add('hidden');
+  searchResultsView.classList.remove('hidden');
+  const results = runSearch(q);
+  document.getElementById('searchCount').textContent = results.length;
+  const grid = document.getElementById('searchResultsGrid');
+  if(results.length===0){
+    grid.innerHTML = `<div class="empty-state">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <p>Nada encontrado para "${escapeHtml(q)}"</p>
+      <div class="sub">Tente outro termo, tag ou categoria.</div>
+    </div>`;
+  } else {
+    grid.innerHTML = results.map(itemCardHtml).join('');
+    wireItemCards(grid);
+  }
+}
+
+function refreshCurrentView(){
+  if(state.view==="category") renderCategoryDetail();
+  else if(state.view==="search") renderSearch(state.searchQuery);
+  else renderCategories();
+}
+
+const searchInput = document.getElementById('searchInput');
+searchInput.addEventListener('input', (e)=>{
+  const q = e.target.value.trim();
+  state.searchQuery = q;
+  closePanels(false);
+  if(q.length===0){
+    state.view = "categories";
+    searchResultsView.classList.add('hidden');
+    categoryDetailView.classList.add('hidden');
+    categoriesView.classList.remove('hidden');
+    renderCategories();
+  } else {
+    renderSearch(q);
+  }
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='/' && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA'){
+    e.preventDefault(); searchInput.focus();
+  }
+  if(e.key==='Escape'){ closeAllPanels(); }
+});
+
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  closeAllPanels();
+  state.view = "categories";
+  categoryDetailView.classList.add('hidden');
+  searchResultsView.classList.add('hidden');
+  categoriesView.classList.remove('hidden');
+  renderCategories();
+});
+document.getElementById('brandHome').addEventListener('click', ()=>{
+  searchInput.value=''; state.searchQuery='';
+  closeAllPanels();
+  state.view = "categories";
+  categoryDetailView.classList.add('hidden');
+  searchResultsView.classList.add('hidden');
+  categoriesView.classList.remove('hidden');
+  renderCategories();
+});
+
+/* ============================================================
+   NEW CARD FLOW
+============================================================ */
+document.getElementById('globalNewBtn').addEventListener('click', openNewCardPanel);
+
+function closePanels(clearCreating){
+  editorPanel.innerHTML = ""; editorPanel.classList.add('hidden');
+  if(clearCreating!==false){ newCardPanel.innerHTML = ""; newCardPanel.classList.add('hidden'); }
+}
+function closeAllPanels(){
+  editorPanel.innerHTML = ""; editorPanel.classList.add('hidden');
+  newCardPanel.innerHTML = ""; newCardPanel.classList.add('hidden');
+  state.editingId = null; state.creating = false;
+}
+
+function openNewCardPanel(){
+  closeAllPanels();
+  state.creating = true;
+  newCardPanel.classList.remove('hidden');
+  newCardPanel.innerHTML = `
+    <div class="panel" id="newCardBox">
+      <div class="panel-header">
+        <div>
+          <span class="field-label">Novo card</span>
+          <input class="title-input" id="ncTitle" placeholder="Título..." style="font-size:22px; display:block; margin-top:4px;">
+        </div>
+        <button class="panel-close" id="ncClose">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="field-group">
+        <span class="field-label">Conteúdo</span>
+        <textarea id="ncContent" rows="7" placeholder="Escreva livremente. Cole links, código, o que for — o BrainBox identifica categoria, tipo, tags e cards relacionados sozinho."></textarea>
+      </div>
+      <div class="panel-footer">
+        <button class="btn-primary" id="ncSave">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+          Salvar
+        </button>
+        <button class="btn-secondary" id="ncCancel">Cancelar</button>
+      </div>
+    </div>`;
+  newCardPanel.scrollIntoView({behavior:'smooth', block:'center'});
+  document.getElementById('ncTitle').focus();
+  document.getElementById('ncClose').addEventListener('click', closeAllPanels);
+  document.getElementById('ncCancel').addEventListener('click', closeAllPanels);
+  document.getElementById('ncSave').addEventListener('click', submitNewCard);
+}
+
+function submitNewCard(){
+  const title = document.getElementById('ncTitle').value.trim();
+  const content = document.getElementById('ncContent').value.trim();
+  if(!title){ document.getElementById('ncTitle').focus(); return; }
+
+  const box = document.getElementById('newCardBox');
+  box.innerHTML = `<div class="analyzing-box">
+      <div class="spinner"></div>
+      <div class="analyzing-text">Analisando conteúdo e identificando categoria, tipo e relações...</div>
+    </div>`;
+
+  setTimeout(()=>{
+    const {category, type, tags} = classify(title, content);
+    const now = new Date().toISOString();
+    const card = {
+      id: uid(), title, content, category, type, tags,
+      links: extractLinksFromText(content), checklist:[], related:[], files:[], favorite:false,
+      createdAt: now, updatedAt: now
+    };
+    card.related = findRelated(card, cards);
+    cards.push(card);
+    save();
+
+    box.innerHTML = `
+      <div class="result-summary">
+        <div class="section-header" style="margin-bottom:4px;">
+          <h2 style="font-size:17px;">✓ Card criado</h2>
+        </div>
+        <div class="result-row"><div class="result-label">Título</div><div class="result-value"><strong>${escapeHtml(card.title)}</strong></div></div>
+        <div class="result-row"><div class="result-label">Categoria</div><div class="result-value"><span class="badge cat-badge" style="--cat-color:${CAT_COLOR[card.category].c}; background:${CAT_COLOR[card.category].soft}; color:${CAT_COLOR[card.category].c}">${card.category}</span></div></div>
+        <div class="result-row"><div class="result-label">Tipo</div><div class="result-value"><span class="badge type-badge">${card.type}</span></div></div>
+        <div class="result-row"><div class="result-label">Tags</div><div class="result-value">${card.tags.map(t=>`<span class="tag-chip">${escapeHtml(t)}</span>`).join('')}</div></div>
+        <div class="result-row"><div class="result-label">Relacionados</div><div class="result-value">${card.related.length? card.related.map(id=>`<span class="tag-chip">${escapeHtml(getCard(id).title)}</span>`).join('') : '<span style="color:var(--text-3); font-size:13px;">nenhum ainda</span>'}</div></div>
+        <div class="panel-footer">
+          <button class="btn-primary" id="ncOpen">Ver card completo</button>
+          <button class="btn-secondary" id="ncDone">Fechar</button>
+        </div>
+      </div>`;
+    document.getElementById('ncOpen').addEventListener('click', ()=>{ closeAllPanels(); openEditor(card.id); navigateAfterSave(card); });
+    document.getElementById('ncDone').addEventListener('click', ()=>{ closeAllPanels(); navigateAfterSave(card); });
+  }, 700);
+}
+
+function navigateAfterSave(card){
+  state.view="category"; state.category=card.category;
+  categoriesView.classList.add('hidden'); searchResultsView.classList.add('hidden');
+  categoryDetailView.classList.remove('hidden');
+  renderCategoryDetail();
+}
+
+/* ============================================================
+   EDITOR (existing card)
+============================================================ */
+function openEditor(id){
+  closePanels(true);
+  state.editingId = id;
+  const c = getCard(id);
+  if(!c) return;
+  const col = CAT_COLOR[c.category] || CAT_COLOR.Pessoal;
+
+  editorPanel.classList.remove('hidden');
+  editorPanel.innerHTML = `
+  <div class="panel" id="editorBox" style="--cat-color:${col.c}; --cat-soft:${col.soft}">
+    <div class="panel-header">
+      <input class="title-input" id="edTitle" value="${escapeHtml(c.title)}">
+      <button class="panel-close" id="edClose">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="badges-row">
+      <span class="badge cat-badge">${c.category}</span>
+      <span class="badge type-badge">${c.type}</span>
+      <span class="badge date-badge">Criado ${fmtDate(c.createdAt)} · Atualizado ${fmtDate(c.updatedAt)}</span>
+      <div class="spacer"></div>
+      <svg id="edFav" class="fav-star ${c.favorite?'active':''}" style="width:20px;height:20px;cursor:pointer" viewBox="0 0 24 24" fill="${c.favorite?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8"><path d="M12 2.5l3 6.4 6.9.7-5.2 4.7 1.5 6.8-6.2-3.6-6.2 3.6 1.5-6.8-5.2-4.7 6.9-.7z"/></svg>
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">Descrição</span>
+      <textarea id="edDesc" rows="2" placeholder="Uma linha resumindo este card...">${escapeHtml(c.description||'')}</textarea>
+    </div>
+
+    <div class="field-group">
+      <div class="editor-tabs">
+        <div class="editor-tab active" data-tab="edit">Editar</div>
+        <div class="editor-tab" data-tab="preview">Preview</div>
+      </div>
+      <textarea id="edContent" rows="9" placeholder="Conteúdo, código, notas...">${escapeHtml(c.content||'')}</textarea>
+      <div class="content-preview hidden" id="edPreview"></div>
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">Tags</span>
+      <div class="chips-row" id="edTags">
+        ${c.tags.map(t=>`<span class="edit-chip" data-tag="${escapeHtml(t)}">${escapeHtml(t)}<button data-rm-tag="${escapeHtml(t)}">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg></button></span>`).join('')}
+        <input class="chip-input" id="edTagInput" placeholder="+ tag">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">Links</span>
+      <div class="row-list" id="edLinks">
+        ${c.links.map((l,i)=>`<div class="link-row" data-i="${i}">
+          <input class="lbl" data-field="label" value="${escapeHtml(l.label)}" placeholder="rótulo">
+          <input class="url" data-field="url" value="${escapeHtml(l.url)}" placeholder="https://...">
+          <a class="open-link" href="${escapeHtml(l.url)}" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3h7v7M21 3l-9 9M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg></a>
+          <button class="icon-btn" data-rm-link="${i}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>`).join('')}
+      </div>
+      <button class="add-row-btn" id="addLink" style="margin-top:8px;">+ Adicionar link</button>
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">Checklist</span>
+      <div class="row-list" id="edChecklist">
+        ${c.checklist.map((it,i)=>`<div class="check-row" data-i="${i}">
+          <div class="checkbox ${it.done?'done':''}" data-check="${i}">${it.done?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0d0d10" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>':''}</div>
+          <input type="text" class="${it.done?'done':''}" data-field="text" value="${escapeHtml(it.text)}">
+          <button class="icon-btn" data-rm-check="${i}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>`).join('')}
+      </div>
+      <button class="add-row-btn" id="addCheck" style="margin-top:8px;">+ Adicionar item</button>
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">Arquivos</span>
+      <div class="row-list" id="edFiles">
+        ${c.files.map((f,i)=>`<div class="files-row" data-i="${i}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>${escapeHtml(f)}</span>
+          <button class="icon-btn" data-rm-file="${i}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>`).join('')}
+      </div>
+      <div class="hidden" id="addFileForm" style="display:flex; gap:8px; margin-top:8px;">
+        <input class="chip-input" id="addFileInput" placeholder="nome-do-arquivo.pdf" style="flex:1;">
+        <button class="btn-secondary" id="addFileConfirm">Adicionar</button>
+      </div>
+      <button class="add-row-btn" id="addFile" style="margin-top:8px;">+ Adicionar arquivo</button>
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">Cards relacionados</span>
+      <div class="chips-row" id="edRelated">
+        ${c.related.map(rid=>{ const rc=getCard(rid); if(!rc) return ''; return `<span class="related-chip" data-goto="${rid}">${escapeHtml(rc.title)}<button data-rm-rel="${rid}">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg></button></span>`; }).join('')}
+      </div>
+      <select class="chip-input" id="edAddRelated" style="margin-top:8px;">
+        <option value="">+ relacionar card...</option>
+        ${cards.filter(x=>x.id!==c.id).map(x=>`<option value="${x.id}">${escapeHtml(x.title)}</option>`).join('')}
+      </select>
+    </div>
+
+    <div class="panel-footer">
+      <button class="btn-secondary" id="edSave">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+        Salvar alterações
+      </button>
+      <span id="edDeleteWrap">
+        <button class="btn-secondary danger" id="edDelete">Excluir card</button>
+      </span>
+      <div class="spacer"></div>
+      <button class="back-btn" id="edCollapse">Fechar</button>
+    </div>
+  </div>`;
+
+  wireEditor(c);
+  editorPanel.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function wireEditor(c){
+  const box = document.getElementById('editorBox');
+
+  document.getElementById('edClose').addEventListener('click', ()=>{ closeAllPanels(); refreshCurrentView(); });
+  document.getElementById('edCollapse').addEventListener('click', ()=>{ closeAllPanels(); refreshCurrentView(); });
+
+  // preview tabs
+  const tabs = box.querySelectorAll('.editor-tab');
+  const contentArea = document.getElementById('edContent');
+  const preview = document.getElementById('edPreview');
+  tabs.forEach(t=> t.addEventListener('click', ()=>{
+    tabs.forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    if(t.dataset.tab==='preview'){
+      preview.innerHTML = renderRich(contentArea.value);
+      contentArea.classList.add('hidden'); preview.classList.remove('hidden');
+    } else {
+      contentArea.classList.remove('hidden'); preview.classList.add('hidden');
+    }
+  }));
+
+  // favorite
+  document.getElementById('edFav').addEventListener('click', function(){
+    c.favorite = !c.favorite;
+    this.classList.toggle('active');
+    this.setAttribute('fill', c.favorite ? 'currentColor':'none');
+    save();
+  });
+
+  // tags
+  const tagInput = document.getElementById('edTagInput');
+  tagInput.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter' && tagInput.value.trim()){
+      c.tags.push(tagInput.value.trim());
+      tagInput.value='';
+      save(); openEditor(c.id);
+    }
+  });
+  box.querySelectorAll('[data-rm-tag]').forEach(btn=> btn.addEventListener('click', ()=>{
+    c.tags = c.tags.filter(t=>t!==btn.dataset.rmTag);
+    save(); openEditor(c.id);
+  }));
+
+  // links
+  document.getElementById('addLink').addEventListener('click', ()=>{
+    c.links.push({label:'', url:''}); save(); openEditor(c.id);
+  });
+  box.querySelectorAll('[data-rm-link]').forEach(btn=> btn.addEventListener('click', ()=>{
+    c.links.splice(+btn.dataset.rmLink,1); save(); openEditor(c.id);
+  }));
+  box.querySelectorAll('#edLinks .link-row input').forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      const row = inp.closest('.link-row');
+      c.links[+row.dataset.i][inp.dataset.field] = inp.value;
+      save();
+    });
+  });
+
+  // checklist
+  document.getElementById('addCheck').addEventListener('click', ()=>{
+    c.checklist.push({text:'', done:false}); save(); openEditor(c.id);
+  });
+  box.querySelectorAll('[data-rm-check]').forEach(btn=> btn.addEventListener('click', ()=>{
+    c.checklist.splice(+btn.dataset.rmCheck,1); save(); openEditor(c.id);
+  }));
+  box.querySelectorAll('[data-check]').forEach(el=> el.addEventListener('click', ()=>{
+    const i = +el.dataset.check; c.checklist[i].done = !c.checklist[i].done; save(); openEditor(c.id);
+  }));
+  box.querySelectorAll('#edChecklist input[type="text"]').forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      const row = inp.closest('.check-row');
+      c.checklist[+row.dataset.i].text = inp.value; save();
+    });
+  });
+
+  // files
+  document.getElementById('addFile').addEventListener('click', ()=>{
+    const form = document.getElementById('addFileForm');
+    form.classList.remove('hidden');
+    document.getElementById('addFileInput').focus();
+  });
+  document.getElementById('addFileConfirm').addEventListener('click', ()=>{
+    const inp = document.getElementById('addFileInput');
+    const name = inp.value.trim();
+    if(name){ c.files.push(name); save(); openEditor(c.id); }
+  });
+  document.getElementById('addFileInput').addEventListener('keydown', (e)=>{
+    if(e.key==='Enter'){ document.getElementById('addFileConfirm').click(); }
+  });
+  box.querySelectorAll('[data-rm-file]').forEach(btn=> btn.addEventListener('click', ()=>{
+    c.files.splice(+btn.dataset.rmFile,1); save(); openEditor(c.id);
+  }));
+
+  // related
+  box.querySelectorAll('[data-goto]').forEach(chip=>{
+    chip.addEventListener('click', (e)=>{
+      if(e.target.closest('button')) return;
+      openEditor(chip.dataset.goto);
+    });
+  });
+  box.querySelectorAll('[data-rm-rel]').forEach(btn=> btn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    c.related = c.related.filter(id=>id!==btn.dataset.rmRel);
+    save(); openEditor(c.id);
+  }));
+  document.getElementById('edAddRelated').addEventListener('change', (e)=>{
+    const id = e.target.value;
+    if(id && !c.related.includes(id)){ c.related.push(id); save(); openEditor(c.id); }
+  });
+
+  // save
+  document.getElementById('edSave').addEventListener('click', ()=>{
+    c.title = document.getElementById('edTitle').value.trim() || c.title;
+    c.description = document.getElementById('edDesc').value;
+    c.content = document.getElementById('edContent').value;
+    c.updatedAt = new Date().toISOString();
+    save();
+    closeAllPanels();
+    refreshCurrentView();
+  });
+
+  function bindDeleteButton(){
+    const btn = document.getElementById('edDelete');
+    if(!btn) return;
+    btn.addEventListener('click', function(){
+      const wrap = document.getElementById('edDeleteWrap');
+      wrap.innerHTML = `<span style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-2);">
+          Excluir permanentemente?
+          <button class="btn-secondary danger" id="edDeleteConfirm">Sim, excluir</button>
+          <button class="btn-secondary" id="edDeleteCancel">Cancelar</button>
+        </span>`;
+      document.getElementById('edDeleteConfirm').addEventListener('click', ()=>{
+        cards = cards.filter(x=>x.id!==c.id);
+        cards.forEach(x=> x.related = x.related.filter(id=>id!==c.id));
+        save();
+        closeAllPanels();
+        refreshCurrentView();
+      });
+      document.getElementById('edDeleteCancel').addEventListener('click', ()=>{
+        wrap.innerHTML = `<button class="btn-secondary danger" id="edDelete">Excluir card</button>`;
+        bindDeleteButton();
+      });
+    });
+  }
+  bindDeleteButton();
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+load();
+renderCategories();
+
+})();
+</script>
+</body>
+</html>
